@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { tools } from '../../data/tools';
+import { url } from '../../lib/url';
+const cats = [...new Set(tools.map((t) => t.category))];
+---
+<Base title="Free tools & trusted websites" description="Free tools to compare prices, save on prescriptions, choose a plan, and know your rights with medical bills.">
+  <div class="page-head wrap">
+    <p class="eyebrow">Free tools</p>
+    <h1>Tools and websites you can trust</h1>
+    <p class="lead">Start with our two built-in tools, then use the official and independent sites below. All free.</p>
+  </div>
+  <section style="padding-top:0">
+    <div class="wrap grid grid-2">
+      <a class="card" href={url('/tools/what-to-say/')}>
+        <span class="icon-badge accent"><Icon name="chat" /></span>
+        <h3>What to say</h3>
+        <p>Pick your situation, fill in the blanks, and copy the words to use with your doctor, billing office, or insurer.</p>
+        <div class="meta"><span>Built in</span><span class="go">Open →</span></div>
+      </a>
+      <a class="card" href={url('/tools/savings-planner/')}>
+        <span class="icon-badge"><Icon name="calculator" /></span>
+        <h3>Savings planner</h3>
+        <p>Estimate how much to save for next year’s care and how much to set aside per paycheck.</p>
+        <div class="meta"><span>Built in</span><span class="go">Open →</span></div>
+      </a>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="stage-nav no-print" role="group" aria-label="Filter by category">
+      <button type="button" aria-pressed="true" data-cat="all">All</button>
+      {cats.map((c) => <button type="button" aria-pressed="false" data-cat={c}>{c}</button>)}
+    </div>
+    <div class="grid grid-3" id="tool-grid">
+      {tools.filter((t) => !t.url.startsWith('/')).map((t) => (
+        <div class="card" data-cat={t.category}>
+          <span class="tag">{t.category}</span>
+          <h3>{t.url ? <a href={t.url} rel="noopener">{t.name} <Icon name="external" size={14} /></a> : t.name}</h3>
+          <p>{t.what}</p>
+          <div class="meta"><span>{t.by}</span></div>
+        </div>
+      ))}
+    </div>
+    <p class="small muted" style="margin-top:1.5rem">Listing a website is not an endorsement. Private sites may show ads or offer paid services; their prices and data vary. Always confirm with your plan.</p>
+  </div>
+</Base>
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-cat]:is(button)');
+  const cards = document.querySelectorAll<HTMLElement>('#tool-grid [data-cat]');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    cards.forEach((c) => { c.hidden = b.dataset.cat !== 'all' && c.dataset.cat !== b.dataset.cat; });
+  }));
+</script>

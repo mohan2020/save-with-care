@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+import { url, STAGES } from '../lib/url';
+interface Props { guide: { id: string; data: { title: string; job: string; icon: string; minutes: number; stage: keyof typeof STAGES } }; showStage?: boolean }
+const { guide, showStage = true } = Astro.props;
+const tone = { plan: '', before: 'sun', during: 'accent', after: 'accent' }[guide.data.stage];
+---
+<a class="card" href={url(`/guides/${guide.id}/`)} data-stage={guide.data.stage}>
+  <div style="display:flex;justify-content:space-between;align-items:start;gap:.5rem">
+    <span class={`icon-badge ${tone}`}><Icon name={guide.data.icon} /></span>
+    {showStage && <span class="tag">{STAGES[guide.data.stage].label}</span>}
+  </div>
+  <h3>{guide.data.job}</h3>
+  <p>{guide.data.title}</p>
+  <div class="meta"><span>{guide.data.minutes} min read</span><span class="go">Read guide →</span></div>
+</a>

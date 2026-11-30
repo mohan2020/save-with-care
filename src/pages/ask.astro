@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+const starters = [
+  'I can’t afford my hospital bill',
+  'What is the difference between an HSA and an FSA?',
+  'How do I know if a bill is wrong?',
+  'I got a bill from an out-of-network doctor',
+  'How much should I save for next year?',
+  'My medicine is too expensive',
+  'What should I say to my doctor about cost?',
+  'When is open enrollment?',
+];
+---
+<Base title="Ask a question" description="Ask a question about health care costs in plain words. Answers come from Save with Care’s guides and run privately in your browser.">
+  <div class="page-head narrow">
+    <p class="eyebrow">Ask Save with Care</p>
+    <h1>What would you like to know?</h1>
+    <p class="lead">Type a question in your own words. We’ll find the best answer from our guides — privately, right in your browser.</p>
+  </div>
+
+  <div class="narrow">
+    <div class="askbox" style="margin-top:0">
+      <form id="ask-form" role="search">
+        <label>
+          <Icon name="search" />
+          <span class="visually-hidden">Your question</span>
+          <input id="ask-input" type="search" name="q" placeholder="e.g. Can I get help paying a hospital bill?" autocomplete="off" />
+        </label>
+        <button class="btn btn-primary" type="submit">Ask</button>
+      </form>
+    </div>
+    <div class="chips" id="starters" aria-label="Example questions">
+      {starters.map((s) => <button class="chip" type="button" data-q={s}>{s}</button>)}
+    </div>
+
+    <div id="ai-status" class="small muted" style="margin-top:1rem" hidden></div>
+
+    <div id="thread" aria-live="polite" style="margin-top:2rem;display:grid;gap:2rem"></div>
+
+    <div class="callout warn small" style="margin-top:2.5rem">
+      <strong>How this works.</strong> Answers are matched to passages from Save with Care guides using search that runs on your device.
+      If your browser has a built-in AI model (for example, recent desktop versions of Chrome), you can also turn on <em>on-device AI summaries</em> — the model runs locally and your question never leaves your computer.
+      AI can make mistakes: always check the linked guide and your plan’s documents. Please don’t type personal details like account numbers.{" "}
+      <a href={url('/about/#ai')}>Learn more</a>.
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { initAsk } from '../scripts/ask';
+  initAsk();
+</script>

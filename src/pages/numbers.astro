@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+const rows = [
+  ['HSA contribution limit — just you', '$4,400', '$4,500'],
+  ['HSA contribution limit — family', '$8,750', '$9,000'],
+  ['HSA catch-up (age 55+)', '+$1,000', '+$1,000'],
+  ['HDHP minimum deductible — just you', '$1,700', '$1,750'],
+  ['HDHP minimum deductible — family', '$3,400', '$3,500'],
+  ['HDHP out-of-pocket maximum — just you', '$8,500', '$8,700'],
+  ['HDHP out-of-pocket maximum — family', '$17,000', '$17,400'],
+  ['Health FSA contribution limit', '$3,400', '$3,500'],
+  ['Health FSA carryover (if plan allows)', '$680', '$700'],
+  ['Medicare Part D out-of-pocket cap', '$2,100', '$2,400'],
+  ['Medicare Part D maximum deductible', '$615', '$700'],
+];
+---
+<Base title="2026 & 2027 numbers" description="Key dollar limits for HSAs, FSAs, high-deductible plans and Medicare Part D in 2026 and 2027.">
+  <div class="page-head narrow">
+    <p class="eyebrow">Key numbers</p>
+    <h1>2026 &amp; 2027 numbers at a glance</h1>
+    <p class="lead">These limits change every year. Here’s what applies now and next year.</p>
+  </div>
+  <div class="narrow prose" style="max-width:760px">
+    <table>
+      <thead><tr><th>Limit</th><th>2026</th><th>2027</th></tr></thead>
+      <tbody>{rows.map((r) => <tr><td>{r[0]}</td><td>{r[1]}</td><td><strong>{r[2]}</strong></td></tr>)}</tbody>
+    </table>
+    <h2>Key dates</h2>
+    <ul>
+      <li><strong>Marketplace open enrollment (2027 coverage):</strong> Nov 1, 2026 – Jan 15, 2027 in most states. Enroll by Dec 15 for coverage starting Jan 1. Some states differ.</li>
+      <li><strong>Medicare open enrollment:</strong> Oct 15 – Dec 7 each year.</li>
+      <li><strong>Employer plans:</strong> set their own open enrollment — ask HR.</li>
+    </ul>
+    <h2>Recent changes to know</h2>
+    <ul>
+      <li><strong>Bronze and catastrophic plans are HSA-eligible</strong> starting in 2026.</li>
+      <li><strong>Direct primary care fees</strong> can be paid with HSA money (2026+), and <strong>telehealth before the deductible</strong> no longer blocks HSA eligibility.</li>
+      <li><strong>Enhanced Marketplace subsidies ended</strong> after 2025. The original premium tax credits remain for many people with incomes from 100% to 400% of the poverty level.</li>
+    </ul>
+    <p class="small muted">Sources: IRS Rev. Proc. 2026-24 (HSA/HDHP 2027), IRS Rev. Proc. 2026-35 (FSA 2027), IRS Notice 2026-05, CMS Part D 2027 parameters. Last reviewed November 30, 2026.
+    See <a href={url('/guides/save-for-care/')}>Save money for health care</a> and <a href={url('/guides/choose-a-plan/')}>Pick a health plan</a>.</p>
+  </div>
+</Base>

@@ -1,0 +1,120 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { url } from '../../lib/url';
+---
+<Base title="Savings planner" description="Estimate how much to save for next year's health care, and how much per paycheck.">
+  <div class="page-head narrow">
+    <p class="eyebrow">Free tool</p>
+    <h1>How much should I save for health care?</h1>
+    <p class="lead">Add the care you expect next year. We’ll suggest a savings target and a per-paycheck amount. Everything stays on your device.</p>
+  </div>
+  <div class="narrow">
+    <form id="planner" class="card" style="padding:1.5rem" onsubmit="return false">
+      <div class="grid grid-2" style="gap:1rem">
+        <div class="field">
+          <label for="deductible">Your yearly deductible</label>
+          <div class="money"><input id="deductible" type="number" min="0" step="50" value="2000" inputmode="decimal" /></div>
+          <span class="hint">Find it in your plan’s app or Summary of Benefits.</span>
+        </div>
+        <div class="field">
+          <label for="coverage">Coverage</label>
+          <select id="coverage">
+            <option value="self">Just me</option>
+            <option value="family">Family</option>
+          </select>
+          <span class="hint">Used to check HSA limits.</span>
+        </div>
+        <div class="field">
+          <label for="year">Plan year</label>
+          <select id="year"><option>2027</option><option>2026</option></select>
+          <span class="hint">Limits change every year.</span>
+        </div>
+        <div class="field">
+          <label for="paychecks">Paychecks left before you’ll need it</label>
+          <input id="paychecks" type="number" min="1" max="52" value="26" />
+          <span class="hint">26 = every two weeks for a year · 12 = monthly</span>
+        </div>
+      </div>
+
+      <h2 style="font-family:var(--font);font-size:1.1rem;margin:1rem 0 .3rem">Care you expect next year</h2>
+      <p class="small muted">Ask your doctor what you’ll likely need, then look up prices with your plan’s cost estimator. Mark preventive care — it’s usually free.</p>
+      <div class="svc-row small muted" aria-hidden="true" style="margin-bottom:.2rem"><span>Service</span><span>Est. cost each</span><span>How many</span><span></span></div>
+      <div id="rows"></div>
+      <button type="button" class="btn btn-ghost btn-sm" id="add">+ Add a service</button>
+    </form>
+
+    <div class="result-box" style="margin-top:1.25rem" aria-live="polite">
+      <p style="margin:0;color:#9fe0d8;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:.78rem">Your savings target</p>
+      <div class="big" id="target">$0</div>
+      <p id="per" style="font-size:1.1rem;color:#fff;margin:.3rem 0 .8rem"></p>
+      <p id="why" style="margin:0"></p>
+      <p id="hsa" class="small" style="margin:.8rem 0 0"></p>
+    </div>
+
+    <div class="callout small" style="margin-top:1.25rem">
+      <strong>How we calculate this.</strong> We add up the non-preventive care you entered. If it’s less than your deductible, that total is your target. If it’s more, you’ll likely meet your deductible, so the target is your full deductible (you may still owe copays or coinsurance after that, up to your out-of-pocket maximum).
+      Learn more in <a href={url('/guides/save-for-care/')}>Save money for health care</a>.
+    </div>
+  </div>
+</Base>
+<script>
+  const LIMITS: Record<string, { self: number; family: number; fsa: number }> = {
+    '2026': { self: 4400, family: 8750, fsa: 3400 },
+    '2027': { self: 4500, family: 9000, fsa: 3500 },
+  };
+  const fmt = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const rows = $('rows');
+  const starter = [
+    ['Primary care visits (to manage a condition)', 150, 3, false],
+    ['Lab tests (e.g., A1C, cholesterol)', 80, 2, false],
+    ['Yearly checkup', 0, 1, true],
+    ['Prescription (monthly)', 40, 12, false],
+  ] as const;
+
+  function addRow(name = '', cost = 0, qty = 1, prev = false) {
+    const r = document.createElement('div');
+    r.className = 'svc-row';
+    r.innerHTML = `
+      <input type="text" aria-label="Service" placeholder="e.g. Specialist visit" value="${name.replace(/"/g, '&quot;')}">
+      <div class="money"><input type="number" aria-label="Estimated cost each" min="0" step="5" value="${cost}"></div>
+      <label class="small" style="display:flex;gap:.3rem;align-items:center"><input type="number" aria-label="How many" min="0" value="${qty}" style="width:4.5rem"></label>
+      <button type="button" class="icon-btn" aria-label="Remove">✕</button>
+      <label class="small muted" style="grid-column:1/-1;display:flex;gap:.4rem;align-items:center;margin:-.2rem 0 .4rem">
+        <input type="checkbox" ${prev ? 'checked' : ''} style="width:auto;accent-color:var(--brand)"> Preventive (usually $0)</label>`;
+    r.querySelector('.icon-btn')!.addEventListener('click', () => { r.remove(); calc(); });
+    r.querySelectorAll('input').forEach((i) => i.addEventListener('input', calc));
+    rows.appendChild(r);
+  }
+
+  function calc() {
+    const ded = Math.max(0, Number(($('deductible') as HTMLInputElement).value) || 0);
+    const cov = ($('coverage') as HTMLSelectElement).value as 'self' | 'family';
+    const yr = ($('year') as HTMLSelectElement).value;
+    const pay = Math.max(1, Number(($('paychecks') as HTMLInputElement).value) || 1);
+    let total = 0;
+    rows.querySelectorAll('.svc-row').forEach((r) => {
+      const nums = r.querySelectorAll<HTMLInputElement>('input[type=number]');
+      const prev = r.querySelector<HTMLInputElement>('input[type=checkbox]')!.checked;
+      if (!prev) total += (Number(nums[0].value) || 0) * (Number(nums[1].value) || 0);
+    });
+    const target = total < ded ? total : ded;
+    $('target').textContent = fmt(target);
+    $('per').textContent = target ? `≈ ${fmt(Math.ceil(target / pay))} per paycheck (${pay} paychecks)` : '';
+    $('why').textContent = total < ded
+      ? `Your expected care (${fmt(total)}) is less than your deductible (${fmt(ded)}), so we suggest saving for the care you expect.`
+      : `Your expected care (${fmt(total)}) is more than your deductible (${fmt(ded)}), so you’ll likely meet it — aim to save the full deductible.`;
+    const L = LIMITS[yr];
+    const cap = L[cov];
+    $('hsa').textContent = target > cap
+      ? `Heads up: ${yr} HSA limit is ${fmt(cap)} (${cov === 'self' ? 'just you' : 'family'}). Save the rest in a regular account.`
+      : `This fits under the ${yr} HSA limit (${fmt(cap)}, ${cov === 'self' ? 'just you' : 'family'}).` +
+        (target > L.fsa ? ` A health FSA tops out at ${fmt(L.fsa)} per employee.` : ` It also fits in a health FSA (limit ${fmt(L.fsa)}) — but FSA money is mostly use-it-or-lose-it.`);
+  }
+
+  starter.forEach((s) => addRow(...s));
+  $('add').addEventListener('click', () => { addRow(); calc(); });
+  ['deductible', 'coverage', 'year', 'paychecks'].forEach((id) => $(id).addEventListener('input', calc));
+  calc();
+</script>

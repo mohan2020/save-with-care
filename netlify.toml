@@ -1,0 +1,69 @@
+# Netlify configuration for Save with Care (static Astro site)
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  ASTRO_TELEMETRY_DISABLED = "1"
+
+# Security headers for every page
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+    X-Frame-Options = "SAMEORIGIN"
+    # Pilot site: keep it out of search results so it doesn't compete with the live savewithcare.org.
+    # Remove this line when the site moves to the real domain.
+    X-Robots-Tag = "noindex"
+
+# Fingerprinted build assets can be cached forever
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/search-index.json"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+# Old Bubble.io URLs -> new guides (only matters once the real domain points here)
+[[redirects]]
+  from = "/module1*"
+  to = "/guides/understand-your-plan/"
+  status = 301
+[[redirects]]
+  from = "/module2*"
+  to = "/guides/talk-about-cost/"
+  status = 301
+[[redirects]]
+  from = "/module3*"
+  to = "/guides/save-for-care/"
+  status = 301
+[[redirects]]
+  from = "/module4*"
+  to = "/guides/compare-prices/"
+  status = 301
+[[redirects]]
+  from = "/module5*"
+  to = "/guides/prepare-for-appointment/"
+  status = 301
+[[redirects]]
+  from = "/module6*"
+  to = "/guides/after-appointment/"
+  status = 301
+[[redirects]]
+  from = "/resource_link"
+  to = "/tools/"
+  status = 301
+[[redirects]]
+  from = "/downloadable_doc"
+  to = "/checklists/"
+  status = 301
+[[redirects]]
+  from = "/about_us"
+  to = "/about/"
+  status = 301

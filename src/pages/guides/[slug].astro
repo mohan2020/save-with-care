@@ -1,0 +1,77 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import { url, STAGES } from '../../lib/url';
+import { inlineMd } from '../../lib/md';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((g) => ({ params: { slug: g.id }, props: { guide: g } }));
+}
+const { guide } = Astro.props;
+const { Content, headings } = await render(guide);
+const all = await getCollection('guides');
+const related = guide.data.related.map((id) => all.find((g) => g.id === id)).filter(Boolean) as typeof all;
+const toc = headings.filter((h) => h.depth === 2);
+const updated = guide.data.updated.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+<Base title={guide.data.title} description={guide.data.summary}>
+  <div class="page-head wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={url('/guides/')}>Guides</a> › {STAGES[guide.data.stage].label}</nav>
+    <p class="eyebrow">“{guide.data.job}”</p>
+    <h1>{guide.data.title}</h1>
+    <p class="lead">{guide.data.summary}</p>
+    <p class="small muted" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">
+      <span>{guide.data.minutes} min read</span><span>Last reviewed {updated}</span>
+      <button class="btn btn-ghost btn-sm no-print" type="button" onclick="window.print()"><Icon name="print" size={16} /> Print</button>
+    </p>
+  </div>
+  <div class="wrap article-layout">
+    <article>
+      <div class="quick">
+        <h2>Quick answer</h2>
+        <ul>{guide.data.quickAnswer.map((q) => <li set:html={inlineMd(q)} />)}</ul>
+      </div>
+      <div class="prose"><Content /></div>
+
+      {guide.data.sources.length > 0 && (
+        <div class="prose" style="margin-top:2.5rem">
+          <hr />
+          <h2 style="font-size:1.2rem;font-family:var(--font)">Sources</h2>
+          <ul class="sources">
+            {guide.data.sources.map((s) => <li><a href={s.url} rel="noopener">{s.title}</a></li>)}
+          </ul>
+          <p class="small muted">General education, not medical, legal, tax, or financial advice. Rules and amounts change — check with your plan or benefits office.</p>
+        </div>
+      )}
+    </article>
+    <aside class="toc no-print" aria-label="On this page">
+      <div class="box">
+        <h2>On this page</h2>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </div>
+      <div class="box" style="margin-top:1rem">
+        <h2>Still have a question?</h2>
+        <p class="small" style="margin:0 0 .7rem">Ask in plain words — answers come from this site.</p>
+        <a class="btn btn-primary btn-sm" href={url('/ask/')}><Icon name="sparkles" size={16} /> Ask a question</a>
+      </div>
+    </aside>
+  </div>
+  {related.length > 0 && (
+    <section class="no-print">
+      <div class="wrap">
+        <h2 style="font-size:var(--step-2)">Next steps</h2>
+        <div class="grid grid-3">{related.map((g) => <GuideCard guide={g} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+<script>
+  // Let readers tick off checklist items in guides (purely in-page; nothing is saved).
+  document.querySelectorAll<HTMLInputElement>('.prose .task-list-item input[disabled]').forEach((i) => {
+    i.disabled = false;
+    i.setAttribute('aria-label', i.parentElement?.textContent?.trim() ?? 'Done');
+  });
+</script>

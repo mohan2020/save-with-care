@@ -1,0 +1,36 @@
+---
+import GithubSlugger from 'github-slugger';
+import Base from '../layouts/Base.astro';
+import { glossary } from '../data/glossary';
+import { url } from '../lib/url';
+const terms = [...glossary].sort((a, b) => a.term.localeCompare(b.term));
+const slug = (t: string) => new GithubSlugger().slug(t);
+const letters = [...new Set(terms.map((t) => t.term[0].toUpperCase()))];
+---
+<Base title="Glossary" description="Plain-language definitions of health insurance and billing terms.">
+  <div class="page-head narrow">
+    <p class="eyebrow">Glossary</p>
+    <h1>Health cost words, in plain English</h1>
+    <p class="lead">Insurance jargon decoded. Can’t find a word? <a href={url('/ask/')}>Ask a question</a>.</p>
+    <input type="search" id="filter" placeholder="Filter terms…" aria-label="Filter glossary terms" style="max-width:420px" />
+  </div>
+  <div class="narrow">
+    <nav class="az" aria-label="Jump to letter">{letters.map((l) => <a class="chip" href={`#letter-${l}`}>{l}</a>)}</nav>
+    <dl class="gloss">
+      {terms.map((t, i) => (
+        <div data-term={t.term.toLowerCase() + ' ' + t.def.toLowerCase()}>
+          {(i === 0 || terms[i - 1].term[0].toUpperCase() !== t.term[0].toUpperCase()) && <span id={`letter-${t.term[0].toUpperCase()}`}></span>}
+          <dt id={slug(t.term)}>{t.term}</dt>
+          <dd>{t.def} {t.see && <a href={url(t.see)}>Learn more →</a>}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</Base>
+<script>
+  const f = document.getElementById('filter') as HTMLInputElement;
+  f.addEventListener('input', () => {
+    const q = f.value.trim().toLowerCase();
+    document.querySelectorAll<HTMLElement>('[data-term]').forEach((d) => { d.hidden = !!q && !d.dataset.term!.includes(q); });
+  });
+</script>

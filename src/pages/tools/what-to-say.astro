@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { scripts } from '../../data/scripts';
+const groups = [...new Set(scripts.map((s) => s.group))];
+const toInputs = (say: string) =>
+  say.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\[([^\]]+)\]/g, (_m, p) =>
+    `<input type="text" class="blank" aria-label="${p}" placeholder="${p}" size="${Math.max(6, p.length)}">`);
+---
+<Base title="What to say" description="Ready-to-use words for talking about cost with your doctor, billing office, or insurer. Fill in the blanks and copy.">
+  <div class="page-head narrow">
+    <p class="eyebrow">Free tool</p>
+    <h1>What to say</h1>
+    <p class="lead">Talking about money in health care can feel awkward. These scripts make it easy. Fill in the blanks, then copy, print, or read them aloud.</p>
+  </div>
+  <div class="narrow">
+    <div class="stage-nav no-print" role="group" aria-label="Filter by situation">
+      <button type="button" aria-pressed="true" data-g="all">All</button>
+      {groups.map((g) => <button type="button" aria-pressed="false" data-g={g}>{g}</button>)}
+    </div>
+    {scripts.map((s) => (
+      <div class="script-card" id={s.id} data-group={s.group}>
+        <div style="display:flex;justify-content:space-between;gap:1rem;align-items:start">
+          <div><span class="tag accent">{s.group}</span><h2 style="font-family:var(--font);font-size:1.05rem;margin:.5rem 0 .6rem">{s.when}</h2></div>
+          <button class="btn btn-ghost btn-sm no-print" type="button" data-copy><Icon name="copy" size={16} /> Copy</button>
+        </div>
+        <p class="say" set:html={`“${toInputs(s.say)}”`} />
+        {s.tip && <p class="small muted" style="margin:0">{s.tip}</p>}
+      </div>
+    ))}
+  </div>
+</Base>
+<style is:global>
+  .say input.blank { display: inline-block; width: auto; max-width: 100%; vertical-align: baseline; padding: .1rem .4rem; font: inherit; font-size: .95em; border: 0; border-bottom: 2px dashed var(--accent); border-radius: 4px 4px 0 0; background: var(--accent-tint); }
+</style>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    const card = b.closest('.script-card')!;
+    const p = card.querySelector('.say')!.cloneNode(true) as HTMLElement;
+    const orig = card.querySelectorAll<HTMLInputElement>('.say input');
+    p.querySelectorAll<HTMLInputElement>('input').forEach((i, idx) => {
+      i.replaceWith(document.createTextNode(orig[idx]?.value.trim() || `[${i.placeholder}]`));
+    });
+    const text = p.textContent!.replace(/^“|”$/g, '').trim();
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied!'; } catch { b.textContent = 'Select & copy'; }
+    setTimeout(() => (b.textContent = 'Copy'), 1800);
+  }));
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-g]');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('.script-card').forEach((c) => { c.hidden = b.dataset.g !== 'all' && c.dataset.group !== b.dataset.g; });
+  }));
+</script>

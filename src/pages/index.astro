@@ -1,0 +1,133 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import AskBox from '../components/AskBox.astro';
+import GuideCard from '../components/GuideCard.astro';
+import Icon from '../components/Icon.astro';
+import { url, STAGES } from '../lib/url';
+import { tools } from '../data/tools';
+import { scripts } from '../data/scripts';
+
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+const stages = Object.entries(STAGES) as [keyof typeof STAGES, (typeof STAGES)[keyof typeof STAGES]][];
+---
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Free · Private · Plain language</p>
+      <h1>Get the care you need, at a price you <em>can afford.</em></h1>
+      <p class="lead">Health care costs are confusing. Save with Care helps you understand your plan, talk about cost, compare prices, and deal with bills — one simple step at a time.</p>
+      <AskBox />
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">What do you need to do?</p>
+          <h2>Pick what you’re dealing with</h2>
+        </div>
+        <p>Each guide is a short, step-by-step plan with exactly what to say — written for real situations, not textbooks.</p>
+      </div>
+      <div class="stage-nav no-print" role="group" aria-label="Filter guides by moment">
+        <button type="button" aria-pressed="true" data-stage="all">All</button>
+        {stages.map(([k, v]) => <button type="button" aria-pressed="false" data-stage={k}>{v.label}</button>)}
+      </div>
+      <div class="grid grid-3" id="guide-grid">
+        {guides.map((g) => <GuideCard guide={g} />)}
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="band">
+        <div class="grid grid-2" style="align-items:center;gap:2rem">
+          <div>
+            <p class="eyebrow" style="color:#9fe0d8">Open enrollment is happening now</p>
+            <h2>Know your 2027 numbers</h2>
+            <p class="muted">Limits change every year. Here are the ones that matter most for next year’s choices.</p>
+            <p style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.25rem">
+              <a class="btn btn-light" href={url('/numbers/')}>See all 2026 &amp; 2027 numbers</a>
+              <a class="btn btn-ghost" style="color:#fff" href={url('/guides/choose-a-plan/')}>How to pick a plan</a>
+            </p>
+          </div>
+          <div class="stats">
+            <div class="stat"><b>$4,500</b><span>HSA limit, just you (2027) · $9,000 family</span></div>
+            <div class="stat"><b>$3,500</b><span>Health FSA limit (2027)</span></div>
+            <div class="stat"><b>Jan 15</b><span>Marketplace enrollment ends in most states (Dec 15 for Jan 1 start)</span></div>
+            <div class="stat"><b>$2,400</b><span>Medicare Part D yearly drug cap (2027)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Do it now</p>
+          <h2>Free tools that do the work</h2>
+        </div>
+      </div>
+      <div class="grid grid-4">
+        <a class="card" href={url('/tools/what-to-say/')}>
+          <span class="icon-badge accent"><Icon name="chat" /></span>
+          <h3>What to say</h3>
+          <p>Ready-to-use words for your doctor, billing office, or insurer. Fill in the blanks and copy.</p>
+          <div class="meta"><span>{scripts.length} scripts</span><span class="go">Open →</span></div>
+        </a>
+        <a class="card" href={url('/tools/savings-planner/')}>
+          <span class="icon-badge"><Icon name="calculator" /></span>
+          <h3>Savings planner</h3>
+          <p>Work out how much to set aside for next year’s care — and how much per paycheck.</p>
+          <div class="meta"><span>2 minutes</span><span class="go">Open →</span></div>
+        </a>
+        <a class="card" href={url('/checklists/')}>
+          <span class="icon-badge sun"><Icon name="print" /></span>
+          <h3>Printable checklists</h3>
+          <p>Before and after appointments, the 5 questions to ask, and a plan for next year.</p>
+          <div class="meta"><span>4 checklists</span><span class="go">Open →</span></div>
+        </a>
+        <a class="card" href={url('/tools/')}>
+          <span class="icon-badge"><Icon name="compass" /></span>
+          <h3>Trusted websites</h3>
+          <p>Price checkers, prescription savings, plan comparison, and your rights — in one place.</p>
+          <div class="meta"><span>{tools.length} resources</span><span class="go">Open →</span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap grid grid-3" style="gap:2rem">
+      <div>
+        <span class="icon-badge"><Icon name="shield" /></span>
+        <h3 style="margin-top:.8rem">Built on research</h3>
+        <p class="muted">Save with Care began as a University of Michigan research study helping people with chronic conditions manage high deductibles.</p>
+      </div>
+      <div>
+        <span class="icon-badge"><Icon name="lock" /></span>
+        <h3 style="margin-top:.8rem">Private by design</h3>
+        <p class="muted">No accounts, no tracking, no ads. Questions are answered inside your own browser.</p>
+      </div>
+      <div>
+        <span class="icon-badge"><Icon name="book" /></span>
+        <h3 style="margin-top:.8rem">Sources you can check</h3>
+        <p class="muted">Every guide links to official sources and shows when it was last reviewed.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.stage-nav button');
+  const cards = document.querySelectorAll<HTMLElement>('#guide-grid [data-stage]');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const s = b.dataset.stage;
+    cards.forEach((c) => { c.hidden = s !== 'all' && c.dataset.stage !== s; });
+  }));
+</script>

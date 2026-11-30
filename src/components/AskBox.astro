@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import { url } from '../lib/url';
+interface Props { examples?: string[]; placeholder?: string }
+const {
+  examples = [
+    'I can’t afford my hospital bill',
+    'How much can I put in my HSA?',
+    'How do I bring up cost with my doctor?',
+    'Is this bill wrong?',
+    'Cheaper prescriptions',
+  ],
+  placeholder = 'Ask anything — e.g. “What is a deductible?”',
+} = Astro.props;
+---
+<div class="askbox">
+  <form action={url('/ask/')} method="get" role="search">
+    <label>
+      <Icon name="search" />
+      <span class="visually-hidden">Ask a question about health care costs</span>
+      <input type="search" name="q" placeholder={placeholder} autocomplete="off" required />
+    </label>
+    <button class="btn btn-primary" type="submit">Ask</button>
+  </form>
+</div>
+<div class="chips" aria-label="Example questions">
+  {examples.map((e) => <a class="chip" href={url(`/ask/?q=${encodeURIComponent(e)}`)}>{e}</a>)}
+</div>
+<p class="small muted" style="margin-top:.75rem;display:flex;gap:.4rem;align-items:center">
+  <Icon name="lock" size={16} /> Private: answers are found in your browser. Nothing you type is sent or saved.
+</p>

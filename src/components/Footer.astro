@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+const half = Math.ceil(guides.length / 2);
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <p style="font-weight:800;color:#fff;font-size:1.15rem;margin-bottom:.4rem">Save with Care</p>
+        <p>Free, plain-language help to get the care you need at a price you can afford. No ads. No sign-up. Nothing you type is sent anywhere.</p>
+        <p class="small">Questions or ideas? <a href="mailto:Healthwell@umich.edu">Healthwell@umich.edu</a></p>
+      </div>
+      <div>
+        <h2>Guides</h2>
+        <ul>{guides.slice(0, half).map((g) => <li><a href={url(`/guides/${g.id}/`)}>{g.data.title}</a></li>)}</ul>
+      </div>
+      <div>
+        <h2>More guides</h2>
+        <ul>{guides.slice(half).map((g) => <li><a href={url(`/guides/${g.id}/`)}>{g.data.title}</a></li>)}</ul>
+      </div>
+      <div>
+        <h2>Help</h2>
+        <ul>
+          <li><a href={url('/ask/')}>Ask a question</a></li>
+          <li><a href={url('/tools/')}>Free tools</a></li>
+          <li><a href={url('/tools/savings-planner/')}>Savings planner</a></li>
+          <li><a href={url('/tools/what-to-say/')}>What to say</a></li>
+          <li><a href={url('/checklists/')}>Printable checklists</a></li>
+          <li><a href={url('/numbers/')}>2026 &amp; 2027 numbers</a></li>
+          <li><a href={url('/glossary/')}>Glossary</a></li>
+          <li><a href={url('/about/')}>About &amp; privacy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      Save with Care provides general education, not medical, legal, tax, or financial advice. Rules and dollar amounts change every year — confirm details with your health plan, employer benefits office, or a qualified advisor.
+    </div>
+  </div>
+</footer>

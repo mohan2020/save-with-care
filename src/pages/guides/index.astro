@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import AskBox from '../../components/AskBox.astro';
+import { STAGES } from '../../lib/url';
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+const stages = Object.entries(STAGES) as [keyof typeof STAGES, (typeof STAGES)[keyof typeof STAGES]][];
+---
+<Base title="Guides" description="Step-by-step guides for every moment: planning and saving, before care, at the appointment, and after care and bills.">
+  <div class="page-head wrap">
+    <p class="eyebrow">Guides</p>
+    <h1>Step-by-step help for every moment</h1>
+    <p class="lead">Choose the situation you’re in. Every guide starts with a quick answer, then walks you through what to do and what to say.</p>
+  </div>
+  {stages.map(([k, v]) => {
+    const list = guides.filter((g) => g.data.stage === k);
+    return list.length ? (
+      <section style="padding-block:1.5rem">
+        <div class="wrap">
+          <h2 style="font-size:var(--step-2);margin-bottom:.2rem">{v.label}</h2>
+          <p class="muted" style="margin-bottom:1.1rem">{v.blurb}</p>
+          <div class="grid grid-3">{list.map((g) => <GuideCard guide={g} showStage={false} />)}</div>
+        </div>
+      </section>
+    ) : null;
+  })}
+  <section>
+    <div class="narrow">
+      <h2 style="font-size:var(--step-2)">Can’t find it? Just ask.</h2>
+      <AskBox />
+    </div>
+  </section>
+</Base>

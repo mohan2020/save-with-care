@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+const lists = [
+  {
+    id: 'before', title: 'Before your appointment', icon: 'calendar',
+    items: [
+      'Write down the 2–3 things you most want to talk about',
+      'Check how much of your deductible is left (plan app or member services)',
+      'Confirm the clinician, lab, and facility are in-network',
+      'Uninsured or paying yourself? Ask for a Good Faith Estimate',
+      'Bring your insurance card, ID, and a list of your medicines',
+      'Bring the “5 questions” below',
+      'Plan to say: “I have a high deductible, so cost matters to me.”',
+    ],
+  },
+  {
+    id: 'five-questions', title: '5 questions to ask before any test, treatment, or procedure', icon: 'chat',
+    note: 'Adapted from the Choosing Wisely® campaign.',
+    items: [
+      'Do I really need this test or procedure?',
+      'What are the risks and side effects?',
+      'Are there simpler, safer, or lower-cost options?',
+      'What happens if I wait, or don’t do anything?',
+      'How much will it cost me, and will my insurance cover it?',
+    ],
+  },
+  {
+    id: 'after', title: 'After your appointment', icon: 'clipboard',
+    items: [
+      'Still have questions about cost or need? Call or send a portal message',
+      'Write down any test, treatment, or medicine that was ordered (ask for billing codes)',
+      'Compare prices before you book — plan cost estimator, hospital price tools',
+      'If you go elsewhere, confirm how results get back to your doctor',
+      'Watch for your Explanation of Benefits (EOB) — it is not a bill',
+      'When the bill comes, check it against the EOB before paying',
+    ],
+  },
+  {
+    id: 'next-year', title: 'Plan for care you’ll need next year', icon: 'piggy',
+    note: 'Bring this to your next visit. Then use the savings planner.',
+    table: true,
+    items: ['Visits (primary care, specialists)', 'Lab tests', 'Imaging or other tests', 'Prescriptions (monthly cost × 12)', 'Equipment or supplies', 'Other'],
+  },
+];
+---
+<Base title="Printable checklists" description="Printable checklists for before and after appointments, 5 questions to ask, and a worksheet to plan next year's care.">
+  <div class="page-head narrow">
+    <p class="eyebrow">Checklists</p>
+    <h1>Printable checklists</h1>
+    <p class="lead">Print these, save them to your phone, or tick them off right here.</p>
+    <button class="btn btn-primary no-print" type="button" onclick="window.print()"><Icon name="print" size={18} /> Print all</button>
+  </div>
+  <div class="narrow" style="display:grid;gap:1.5rem">
+    {lists.map((l, i) => (
+      <div class={`card ${i ? 'print-break' : ''}`} id={l.id} style="scroll-margin-top:90px">
+        <div style="display:flex;gap:.8rem;align-items:center">
+          <span class="icon-badge"><Icon name={l.icon} /></span>
+          <h2 style="font-size:var(--step-1);margin:0;font-family:var(--font)">{l.title}</h2>
+        </div>
+        {l.note && <p class="small muted" style="margin:.7rem 0 0">{l.note}</p>}
+        {l.table ? (
+          <div class="prose" style="max-width:none"><table>
+            <thead><tr><th>Type of care</th><th>What I’ll likely need</th><th>Preventive?</th><th>Est. cost</th></tr></thead>
+            <tbody>{l.items.map((it) => <tr><td>{it}</td><td style="height:2.6rem"></td><td></td><td></td></tr>)}
+              <tr><td><strong>Total (non-preventive)</strong></td><td></td><td></td><td></td></tr></tbody>
+          </table></div>
+        ) : (
+          <ul style="list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.55rem">
+            {l.items.map((it, j) => (
+              <li><label style="display:flex;gap:.7rem;align-items:baseline;cursor:pointer">
+                <input type="checkbox" id={`${l.id}-${j}`} style="width:1.15rem;height:1.15rem;accent-color:var(--brand);transform:translateY(3px)" />
+                <span>{it}</span></label></li>
+            ))}
+          </ul>
+        )}
+        {l.id === 'next-year' && <p style="margin:1rem 0 0" class="no-print"><a class="btn btn-ghost btn-sm" href={url('/tools/savings-planner/')}>Open the savings planner →</a></p>}
+      </div>
+    ))}
+  </div>
+</Base>
